@@ -1,0 +1,35 @@
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build output
+**/bin/
+**/obj/
+
+# NuGet packages
+packages/
+**/packages/
+
+# Debug symbols
+*.pdb
+*.mdb
+
+# Temporary files
+*.tmp
+*.bak
+*.log
+*.cache
+
+# Local editor settings
+.vscode/
+
+# Generated item catalogs
+ErenshorItemCatalog.json
+
+# Keep the compiled release DLL
+!release/
+!release/ErenshorItemExporter.dll
