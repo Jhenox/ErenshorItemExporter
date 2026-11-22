@@ -1,115 +1,89 @@
-# Erenshor Item Exporter
+# Erenshor Data Exporter
 
-A native [Lunaris](https://github.com/search?q=Erenshor+Lunaris&type=repositories) mod for **Erenshor** that exports the game's item database to a JSON file.
+A **Lunaris mod for Erenshor** that exports game database definitions to JSON files for use with external tools, analysis, and reference catalogs.
 
-**Version:** 0.1.0  
-**Author:** Jhenox  
-**Mod Loader:** Lunaris
+Originally an **Erenshor Item Exporter**, the expanded exporter now supports **items, spells, skills, and ascensions**. The source identifies the plugin as **Erenshor Data Exporter** (version `0.2.0` in the provided expanded source).
 
-## Overview
+## Features
 
-Erenshor Item Exporter extracts item definitions from the game's internal item database and saves them in a structured JSON format for use by external tools.
+The plugin reads Erenshor's in-memory game databases after they initialize and writes four JSON catalogs:
 
-The exporter runs automatically when Erenshor initializes its item database. No commands or additional in-game interaction are required.
+| Output file | Contents |
+| --- | --- |
+| `ErenshorItemCatalog.json` | Item definitions, equipment requirements, statistics, effects, restrictions, and related IDs |
+| `ErenshorSpellCatalog.json` | Spell definitions, class availability, requirements, costs, effects, and mechanics |
+| `ErenshorSkillCatalog.json` | Skill definitions, class level requirements, effects, and usage conditions |
+| `ErenshorAscensionCatalog.json` | Ascension definitions, rank limits, class restrictions, and stat/ability bonuses |
 
-The exported catalog includes:
+The exporter writes **definitions**, not characters' current inventory, equipped items, learned abilities, or save-game progress. It does not edit save data.
 
-- Item identifiers and names
-- Equipment slots and weapon types
-- Item levels and values
-- Health, armor, mana, and weapon statistics
-- Primary attributes and resistances
-- Item descriptions and lore
-- Stackable, unique, rare, relic, and trading restriction flags
+## Exported data
 
-The exporter does not modify the game's item database.
+### Items
 
-## Requirements
+The expanded item export preserves the original item fields and adds details useful for inspecting equipment and building item catalogs.
 
-- Erenshor (Windows PC)
-- Lunaris mod loader
+- **Identity and classification:** `Id`, `ItemName`, `RequiredSlot`, `WeaponType`, `ItemLevel`, `Classes`, `Shield`, `IsBow`, `IsWand`.
+- **Economy and restrictions:** `ItemValue`, `Stackable`, `Unique`, `RareItem`, `NoTradeNoDestroy`, `PlayerCannotSell`, `Relic`, `Disposable`, `SimPlayersCantGet`.
+- **Equipment statistics:** `HP`, `AC`, `Mana`, `WeaponDmg`, `WeaponDly`, `Str`, `End`, `Dex`, `Agi`, `Int`, `Wis`, `Cha`, `Res`, `MR`, `ER`, `PR`, `VR`.
+- **Descriptions and effects:** `Lore`, `TeachSpellId`, `TeachSkillId`, `ItemEffectOnClickId`, `MustBeEquippedToClick`, `WeaponProcOnHitId`, `WeaponProcChance`, `ItemSkillUseId`, `SpellCastTime`, `AuraId`, `WornEffectId`, `WandEffectId`, `WandProcChance`, `BowEffectId`, `BowProcChance`.
 
-This mod is designed for Lunaris. Thunderstore and BepInEx installations are not supported.
+References to spells, skills, auras, and effects are exported as **IDs**, rather than serialized Unity objects. The catalog contains base item definitions; quality-specific Blessed, Ascended, or Improved statistics are not precomputed in the export.
+
+### Spells
+
+Includes spell IDs and names, `UsedBy` classes, spell type and line, required level, descriptions, mana costs, charge times, cooldowns, duration, range, damage and healing values, stat modifiers, resistances, targeting rules, status effects, crowd-control flags, and additional spell mechanics.
+
+### Skills
+
+Includes skill IDs, names and descriptions, cooldowns, per-class required levels, skill power and effects, targeting, weapon or positional requirements (such as two-handed weapons, bows, shields, or dual wielding), and SimPlayer-related usage flags.
+
+### Ascensions
+
+Includes ascension IDs, names, descriptions, `MaxRank`, class usage, SimPlayer weighting, and bonuses such as health, mana, defenses, resistances, critical chances, cooldown reductions, and class-specific enhancements.
 
 ## Installation
 
-1. Install Lunaris for Erenshor.
-2. Download `ErenshorItemExporter.dll` from the latest GitHub release.
-3. Copy the DLL into your Erenshor `plugins` directory:
+1. Install **Lunaris** for your Erenshor installation.
+2. Build the exporter against the same **Lunaris, Harmony, UnityEngine, and Erenshor `Assembly-CSharp`** references used by the working project.
+3. Copy the compiled exporter DLL to the appropriate Lunaris plugin location for your installation.
+4. Launch Erenshor and allow the item, spell, and skill databases to initialize.
+5. Check the Lunaris/game log for export messages and verify the JSON files were created.
 
-   ```text
-   C:\Program Files (x86)\Steam\steamapps\common\Erenshor\plugins\
-   ```
+> **Updating from the original item-only exporter:** Replace the contents of the existing `Plugin.cs` with the expanded exporter source. Do **not** add the expanded source alongside the old `Plugin.cs`: both define a plugin entry point and overlapping Harmony patches. Back up the original source and JSON catalogs first.
 
-4. Launch Erenshor.
+## Output location and format
 
-The exporter will run automatically when the item database initializes, including at the character selection screen.
+The files are written to Unity's `Application.persistentDataPath` for Erenshor, using UTF-8 JSON.
 
-No configuration files are required.
+Each catalog contains metadata including a schema version, UTC export timestamp, record count, and an array of records. The array names are:
 
-## Exported JSON
+| Catalog | JSON array |
+| --- | --- |
+| Items | `Items` |
+| Spells | `Spells` |
+| Skills | `Skills` |
+| Ascensions | `Ascensions` |
 
-The exporter writes the catalog to Unity's persistent data directory.
+The exporter writes the catalogs when the corresponding databases initialize. **Existing files with the same names are overwritten** on a successful export, so preserve copies if needed.
 
-On Windows, the default location is:
+## Example uses
 
-```text
-%USERPROFILE%\AppData\LocalLow\Burgee Media\Erenshor\ErenshorItemCatalog.json
-```
+- Search and compare equipment by slot, item level, class restrictions, or statistics.
+- Identify level-42 equipment and inspect item value or selling restrictions.
+- Build searchable spell, skill, and ascension references.
+- Join item effect IDs with exported spell and skill definitions.
+- Supply reference data to external utilities such as an Erenshor Guild Organizer or Bank Organizer. These are separate tools, not part of this mod.
 
-The JSON contains a schema version, UTC export timestamp, item count, and an array of item definitions.
+## Notes and limitations
 
-Example (abbreviated):
+- The exporter depends on Erenshor's current database types and fields; game updates may require recompiling or adjusting the source.
+- Exported item statistics are **base definitions**; in-game enchantment/quality calculations are applied elsewhere by the game.
+- A zero `ItemValue` alone does not establish an item's origin or all restrictions on selling it.
+- The provided expanded source was marked experimental and had not been independently compiled or run in the original development environment. Verify behavior against your installed Erenshor and Lunaris versions.
 
-```json
-{
-  "SchemaVersion": 1,
-  "ExportedAtUtc": "2026-11-07T20:00:00Z",
-  "ItemCount": 1537,
-  "Items": [
-    {
-      "Id": "EXAMPLE_ID",
-      "ItemName": "Example Item",
-      "RequiredSlot": "ExampleSlot",
-      "WeaponType": "ExampleWeaponType",
-      "ItemLevel": 10,
-      "ItemValue": 100
-    }
-  ]
-}
-```
+## Development
 
-The example is illustrative; actual values and available items depend on the installed game version.
+The mod is written in C# and uses Lunaris and Harmony patches on the game's database initialization methods (`ItemDatabase.Start`, `SpellDB.Start`, and `SkillDB.Start`). It serializes selected data to JSON without changing the databases or save files.
 
-The catalog is regenerated when the exporter runs in a new game session, replacing the previous file.
-
-## Building from Source
-
-The project was developed using Visual Studio Community and targets .NET Framework 4.8.1.
-
-Dependencies:
-
-- Lunaris.dll
-- Assembly-CSharp.dll
-- UnityEngine.CoreModule.dll
-- UnityEngine.JSONSerializeModule.dll
-- Lib.Harmony 2.4.3 (NuGet)
-
-The game and Lunaris assemblies are available from a local Erenshor installation. Developers may need to adjust the assembly reference paths in the project file to match their installation.
-
-Open the `.csproj` file in Visual Studio, restore NuGet packages, and build using the Release configuration.
-
-The resulting DLL can be installed directly into the Erenshor `plugins` directory.
-
-## Compatibility
-
-- **Mod loader:** Lunaris
-- **Platform:** Windows
-- **Game:** Erenshor
-- **Plugin version:** 0.1.0
-
-The exported JSON is intended for external analysis, item cataloging, and inventory-management tools.
-
-## Disclaimer
-
-This is an unofficial community mod and is not affiliated with or endorsed by the developers of Erenshor.
+This is a community utility and is not affiliated with the Erenshor developers.
