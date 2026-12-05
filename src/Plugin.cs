@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using System.IO;
 using System.Linq;
@@ -12,7 +12,7 @@ namespace ErenshorDataExporter
     internal static class PluginIdentity
     {
         public const string Guid = "com.github.Jhenox.erenshordataexporter";
-        public const string Version = "0.2.0";
+        public const string Version = "0.4.0";
     }
 
     [LunarisPlugin(
@@ -153,7 +153,22 @@ namespace ErenshorDataExporter
                          BowEffectId = ExportHelpers.Id(item.BowEffect),
                          BowProcChance = item.BowProcChance,
                          Disposable = item.Disposable,
-                         SimPlayersCantGet = item.SimPlayersCantGet
+                         SimPlayersCantGet = item.SimPlayersCantGet,
+                         Instrument = item.Instrument,
+                         HarmonyMod = item.HarmonyMod,
+                         DissonanceMod = item.DissonanceMod,
+                         WandRange = item.WandRange,
+                         BowRange = item.BowRange,
+                         StrScaling = item.StrScaling,
+                         EndScaling = item.EndScaling,
+                         DexScaling = item.DexScaling,
+                         AgiScaling = item.AgiScaling,
+                         IntScaling = item.IntScaling,
+                         WisScaling = item.WisScaling,
+                         ChaScaling = item.ChaScaling,
+                         ResistScaling = item.ResistScaling,
+                         MitigationScaling = item.MitigationScaling,
+                         StatWeight = item.StatWeight.ToString()
                     })
                     .OrderBy(item => item.ItemName)
                     .ToArray();
@@ -179,6 +194,7 @@ namespace ErenshorDataExporter
 
                 json.AppendLine("{");
                 json.AppendLine("  \"SchemaVersion\": 1,");
+                json.AppendLine("  \"ExporterVersion\": \"" + PluginIdentity.Version + "\",");
                 json.Append("  \"ExportedAtUtc\": ");
                 json.Append(JsonUtility.ToJson(
                     new TimestampValue
@@ -295,6 +311,21 @@ namespace ErenshorDataExporter
         public float BowProcChance;
         public bool Disposable;
         public bool SimPlayersCantGet;
+        public bool Instrument;
+        public float HarmonyMod;
+        public float DissonanceMod;
+        public int WandRange;
+        public int BowRange;
+        public float StrScaling;
+        public float EndScaling;
+        public float DexScaling;
+        public float AgiScaling;
+        public float IntScaling;
+        public float WisScaling;
+        public float ChaScaling;
+        public float ResistScaling;
+        public float MitigationScaling;
+        public string StatWeight;
     }
 
     internal static class ExportHelpers
@@ -310,6 +341,7 @@ namespace ErenshorDataExporter
             var json = new StringBuilder();
             json.AppendLine("{");
             json.AppendLine("  \"SchemaVersion\": 1,");
+            json.AppendLine("  \"ExporterVersion\": \"" + PluginIdentity.Version + "\",");
             json.Append("  \"ExportedAtUtc\": ");
             json.Append(JsonUtility.ToJson(new TimestampValue { Value = DateTime.UtcNow.ToString("o") })
                 .Replace("{\"Value\":", "").TrimEnd('}'));
@@ -417,6 +449,19 @@ namespace ErenshorDataExporter
         public bool SimsNeedHelpToLearn;
         public string ShapeshiftForm;
         public int ArmorPenPercent;
+        public bool BardSong;
+        public float HarmonicMult;
+        public float DissonanceMult;
+        public int PhysicalWeaponDmgMod;
+        public int StaffDmgMod;
+        public int BowDmgMod;
+        public float CDR;
+        public bool BardAura;
+        public int BardAuraConversion;
+        public int BardAuraMinimum;
+        public int IncreaseHasteCap;
+        public float ChannelingFocus;
+        public float AmplifyDamage;
     }
 
     internal static class SpellExport
@@ -506,7 +551,20 @@ namespace ErenshorDataExporter
                 CannotInterrupt = source.CannotInterrupt,
                 SimsNeedHelpToLearn = source.SimsNeedHelpToLearn,
                 ShapeshiftForm = source.ShapeshiftForm,
-                ArmorPenPercent = source.ArmorPenPercent
+                ArmorPenPercent = source.ArmorPenPercent,
+                BardSong = source.BardSong,
+                HarmonicMult = source.HarmonicMult,
+                DissonanceMult = source.DissonanceMult,
+                PhysicalWeaponDmgMod = source.PhysicalWeaponDmgMod,
+                StaffDmgMod = source.StaffDmgMod,
+                BowDmgMod = source.BowDmgMod,
+                CDR = source.CDR,
+                BardAura = source.BardAura,
+                BardAuraConversion = source.BardAuraConversion,
+                BardAuraMinimum = source.BardAuraMinimum,
+                IncreaseHasteCap = source.IncreaseHasteCap,
+                ChannelingFocus = source.ChannelingFocus,
+                AmplifyDamage = source.AmplifyDamage
             };
         }
     }
@@ -545,6 +603,7 @@ namespace ErenshorDataExporter
         public int DruidRequiredLevel;
         public int StormcallerRequiredLevel;
         public int ReaverRequiredLevel;
+        public int BardRequiredLevel;
         public bool Interrupt;
         public string TypeOfSkill;
         public string StanceToUse;
@@ -570,6 +629,9 @@ namespace ErenshorDataExporter
         public bool ProcWeap;
         public string CastOnTarget;
         public bool SkillCanCrit;
+        public bool BardSong;
+        public bool Hum;
+        public string DmgType;
     }
 
     internal static class SkillExport
@@ -589,6 +651,7 @@ namespace ErenshorDataExporter
                 DruidRequiredLevel = source.DruidRequiredLevel,
                 StormcallerRequiredLevel = source.StormcallerRequiredLevel,
                 ReaverRequiredLevel = source.ReaverRequiredLevel,
+                BardRequiredLevel = source.BardRequiredLevel,
                 Interrupt = source.Interrupt,
                 TypeOfSkill = source.TypeOfSkill.ToString(),
                 StanceToUse = source.StanceToUse == null ? null : source.StanceToUse.name,
@@ -613,7 +676,10 @@ namespace ErenshorDataExporter
                 AESkill = source.AESkill,
                 ProcWeap = source.ProcWeap,
                 CastOnTarget = ExportHelpers.Id(source.CastOnTarget),
-                SkillCanCrit = source.SkillCanCrit
+                SkillCanCrit = source.SkillCanCrit,
+                BardSong = source.BardSong,
+                Hum = source.Hum,
+                DmgType = source.DmgType.ToString()
             };
         }
     }
@@ -661,6 +727,11 @@ namespace ErenshorDataExporter
         public float NoCDPenaltyChance;
         public float KillshotChance;
         public float TripleAttackChanceReav;
+        public float HumSongIncrease;
+        public float OffensiveVolume;
+        public float HarmonicVolume;
+        public float Shredding;
+        public float PowerfulResonance;
     }
 
     internal static class AscensionExport
@@ -708,7 +779,12 @@ namespace ErenshorDataExporter
                 LightningProcChance = source.LightningProcChance,
                 NoCDPenaltyChance = source.NoCDPenaltyChance,
                 KillshotChance = source.KillshotChance,
-                TripleAttackChanceReav = source.TripleAttackChanceReav
+                TripleAttackChanceReav = source.TripleAttackChanceReav,
+                HumSongIncrease = source.HumSongIncrease,
+                OffensiveVolume = source.OffensiveVolume,
+                HarmonicVolume = source.HarmonicVolume,
+                Shredding = source.Shredding,
+                PowerfulResonance = source.PowerfulResonance
             };
         }
     }
