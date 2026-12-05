@@ -2,7 +2,7 @@
 
 A **Lunaris mod for Erenshor** that exports game database definitions to JSON files for use with external tools, analysis, and reference catalogs.
 
-Originally an **Erenshor Item Exporter**, the expanded exporter now supports **items, spells, skills, and ascensions**. The source identifies the plugin as **Erenshor Data Exporter** (version `0.2.0` in the provided expanded source).
+Originally an **Erenshor Item Exporter**, the expanded exporter now supports **items, spells, skills, and ascensions**. **Current version: 0.4.0** — updated for the Bard-enabled game release.
 
 ## Features
 
@@ -17,6 +17,16 @@ The plugin reads Erenshor's in-memory game databases after they initialize and w
 
 The exporter writes **definitions**, not characters' current inventory, equipped items, learned abilities, or save-game progress. It does not edit save data.
 
+## What’s new in v0.4.0
+
+- Bard instruments, harmony and dissonance modifiers.
+- Bard songs, auras, damage modifiers and cooldown reduction.
+- Bard skill level requirements and humming flags.
+- Bard ascension bonuses.
+- Expanded item scaling, stat weighting, ranged weapon and skill damage data.
+
+Existing catalog filenames and schema version 1 are retained; the new fields extend the existing records.
+
 ## Exported data
 
 ### Items
@@ -28,19 +38,21 @@ The expanded item export preserves the original item fields and adds details use
 - **Equipment statistics:** `HP`, `AC`, `Mana`, `WeaponDmg`, `WeaponDly`, `Str`, `End`, `Dex`, `Agi`, `Int`, `Wis`, `Cha`, `Res`, `MR`, `ER`, `PR`, `VR`.
 - **Descriptions and effects:** `Lore`, `TeachSpellId`, `TeachSkillId`, `ItemEffectOnClickId`, `MustBeEquippedToClick`, `WeaponProcOnHitId`, `WeaponProcChance`, `ItemSkillUseId`, `SpellCastTime`, `AuraId`, `WornEffectId`, `WandEffectId`, `WandProcChance`, `BowEffectId`, `BowProcChance`.
 
+- **Instruments and scaling:** `Instrument`, `HarmonyMod`, `DissonanceMod`, attribute scaling, resistance scaling, mitigation scaling, stat weighting, wand range and bow range.
+
 References to spells, skills, auras, and effects are exported as **IDs**, rather than serialized Unity objects. The catalog contains base item definitions; quality-specific Blessed, Ascended, or Improved statistics are not precomputed in the export.
 
 ### Spells
 
-Includes spell IDs and names, `UsedBy` classes, spell type and line, required level, descriptions, mana costs, charge times, cooldowns, duration, range, damage and healing values, stat modifiers, resistances, targeting rules, status effects, crowd-control flags, and additional spell mechanics.
+Includes spell IDs and names, `UsedBy` classes, spell type and line, required level, descriptions, mana costs, charge times, cooldowns, duration, range, damage and healing values, stat modifiers, resistances, targeting rules, status effects, crowd-control flags, and additional spell mechanics. Bard-specific fields include `BardSong`, `HarmonicMult`, `DissonanceMult`, `PhysicalWeaponDmgMod`, `StaffDmgMod`, `BowDmgMod`, `CDR`, `BardAura`, `BardAuraConversion`, `BardAuraMinimum`, `IncreaseHasteCap`, `ChannelingFocus`, and `AmplifyDamage`.
 
 ### Skills
 
-Includes skill IDs, names and descriptions, cooldowns, per-class required levels, skill power and effects, targeting, weapon or positional requirements (such as two-handed weapons, bows, shields, or dual wielding), and SimPlayer-related usage flags.
+Includes skill IDs, names and descriptions, cooldowns, per-class required levels, skill power and effects, targeting, weapon or positional requirements (such as two-handed weapons, bows, shields, or dual wielding), and SimPlayer-related usage flags. Includes `BardRequiredLevel`, `BardSong`, `Hum`, and skill damage type.
 
 ### Ascensions
 
-Includes ascension IDs, names, descriptions, `MaxRank`, class usage, SimPlayer weighting, and bonuses such as health, mana, defenses, resistances, critical chances, cooldown reductions, and class-specific enhancements.
+Includes ascension IDs, names, descriptions, `MaxRank`, class usage, SimPlayer weighting, and bonuses such as health, mana, defenses, resistances, critical chances, cooldown reductions, and class-specific enhancements. Bard bonuses include `HumSongIncrease`, `OffensiveVolume`, `HarmonicVolume`, `Shredding`, and `PowerfulResonance`.
 
 ## Installation
 
@@ -80,7 +92,7 @@ The exporter writes the catalogs when the corresponding databases initialize. **
 - The exporter depends on Erenshor's current database types and fields; game updates may require recompiling or adjusting the source.
 - Exported item statistics are **base definitions**; in-game enchantment/quality calculations are applied elsewhere by the game.
 - A zero `ItemValue` alone does not establish an item's origin or all restrictions on selling it.
-- The provided expanded source was marked experimental and had not been independently compiled or run in the original development environment. Verify behavior against your installed Erenshor and Lunaris versions.
+- Version 0.4.0 targets the Bard-enabled game assembly. Compatibility with older game versions is not guaranteed.
 
 ## Development
 
